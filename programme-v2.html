@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Programme">
+<meta name="theme-color" content="#0A0A0A">
+<title>Programme — Prise de Masse</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+:root{
+  --bg:#0A0A0A;
+  --surface:#141414;
+  --card:#1A1A1A;
+  --border:#2A2A2A;
+  --gold:#D4A843;
+  --gold-dim:rgba(212,168,67,0.12);
+  --gold-border:rgba(212,168,67,0.28);
+  --white:#F5F5F5;
+  --muted:#666;
+  --red:#E05252;
+  --blue:#5B9BD5;
+  --green:#52B788;
+  --orange:#E07A30;
+  --purple:#9B72CF;
+}
+
+html,body{height:100%;background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6;overflow:hidden}
+
+/* ── SPLASH ── */
+#splash{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:999;transition:opacity 0.6s ease;
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(212,168,67,0.14) 0%,transparent 65%),var(--bg);
+}
+.splash-corners .c{position:absolute;width:44px;height:44px;opacity:0.6}
+.splash-corners .c.tl{top:28px;left:28px;border-top:1.5px solid var(--gold);border-left:1.5px solid var(--gold)}
+.splash-corners .c.tr{top:28px;right:28px;border-top:1.5px solid var(--gold);border-right:1.5px solid var(--gold)}
+.splash-corners .c.bl{bottom:28px;left:28px;border-bottom:1.5px solid var(--gold);border-left:1.5px solid var(--gold)}
+.splash-corners .c.br{bottom:28px;right:28px;border-bottom:1.5px solid var(--gold);border-right:1.5px solid var(--gold)}
+.splash-eyebrow{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;margin-bottom:20px}
+.splash-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(64px,18vw,96px);line-height:0.88;letter-spacing:4px;text-align:center}
+.splash-title .hi{color:var(--gold)}
+.splash-sub{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin-top:12px}
+.splash-line{width:1px;height:44px;background:linear-gradient(to bottom,var(--gold),transparent);margin:28px auto}
+.splash-bar{width:100px;height:1px;background:var(--border);margin-top:8px;border-radius:1px;overflow:hidden}
+.splash-fill{height:100%;width:0;background:var(--gold);transition:width 1.3s cubic-bezier(.4,0,.2,1)}
+
+/* ── APP SHELL ── */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+/* ── HEADER ── */
+header{
+  background:rgba(10,10,10,0.97);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+  position:relative;
+}
+header::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0.3}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:4px;color:var(--gold)}
+.logo span{color:var(--white);opacity:0.5;font-size:11px;font-family:'Space Mono',monospace;letter-spacing:2px;vertical-align:middle;margin-left:6px}
+.header-meta{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;text-align:right}
+.header-meta strong{color:var(--gold);display:block;font-size:13px;font-family:'Bebas Neue',sans-serif;letter-spacing:2px}
+
+/* MAIN TABS */
+.main-tabs{display:flex}
+.main-tab{
+  flex:1;padding:11px 0;text-align:center;
+  font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;transition:all 0.2s;
+}
+.main-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ── CONTENT ── */
+#content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.page{display:none;padding-bottom:90px}
+.page.active{display:block}
+
+/* ── DAY SELECTOR ── */
+.day-scroll{display:flex;gap:8px;overflow-x:auto;padding:14px 16px;scrollbar-width:none}
+.day-scroll::-webkit-scrollbar{display:none}
+.day-btn{
+  flex-shrink:0;display:flex;flex-direction:column;align-items:center;
+  gap:3px;padding:10px 14px;border-radius:3px;
+  border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:all 0.2s;
+  position:relative;overflow:hidden;
+}
+.day-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);opacity:0;transition:opacity 0.2s}
+.day-btn.active{border-color:var(--gold-border);background:var(--gold-dim)}
+.day-btn.active::before{opacity:1}
+.day-letter{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--white)}
+.day-type{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.day-btn.active .day-letter{color:var(--gold)}
+.day-btn.active .day-type{color:var(--gold);opacity:0.7}
+
+/* ── DAILY SUMMARY MACROS ── */
+.macro-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  margin:0 16px 16px;border:1px solid var(--border);border-radius:3px;overflow:hidden;
+}
+.mac{background:var(--surface);padding:14px 8px;text-align:center;position:relative;overflow:hidden}
+.mac::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.mac.kc::before{background:var(--gold)}
+.mac.pr::before{background:var(--red)}
+.mac.gl::before{background:var(--blue)}
+.mac.li::before{background:var(--orange)}
+.mac-val{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;letter-spacing:1px}
+.mac.kc .mac-val{color:var(--gold)}
+.mac.pr .mac-val{color:var(--red)}
+.mac.gl .mac-val{color:var(--blue)}
+.mac.li .mac-val{color:var(--orange)}
+.mac-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+
+/* ── MEAL CARDS ── */
+.section-eyebrow{
+  font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;
+  color:var(--gold);text-transform:uppercase;padding:0 16px;margin-bottom:10px;
+}
+.meal-card{margin:0 16px 10px;border:1px solid var(--border);border-radius:3px;overflow:hidden;background:var(--surface)}
+.meal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 16px;background:var(--card);cursor:pointer;transition:background 0.15s;
+}
+.meal-header:active{background:var(--surface)}
+.meal-header-l{display:flex;align-items:center;gap:12px}
+.meal-time-tag{
+  font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;
+  color:var(--gold);text-transform:uppercase;
+  border:1px solid var(--gold-border);background:var(--gold-dim);
+  padding:3px 8px;border-radius:2px;white-space:nowrap;
+}
+.meal-name-text{font-size:13px;font-weight:500;color:var(--white)}
+.meal-header-r{display:flex;align-items:center;gap:10px}
+.meal-kcal-badge{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--gold);letter-spacing:1px}
+.meal-arrow{font-size:10px;color:var(--muted);transition:transform 0.2s}
+.meal-card.open .meal-arrow{transform:rotate(180deg)}
+.meal-body{display:none;padding:0 16px 14px}
+.meal-card.open .meal-body{display:block}
+.food-col-hdr{
+  display:grid;grid-template-columns:1fr 58px 52px;gap:6px;
+  padding:8px 0 6px;border-bottom:1px solid var(--border);
+  font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;
+}
+.food-row{display:grid;grid-template-columns:1fr 58px 52px;gap:6px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center}
+.food-row:last-of-type{border-bottom:none}
+.fn{font-size:12px;color:var(--white);line-height:1.4}
+.fg{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);text-align:right}
+.fk{font-family:'Space Mono',monospace;font-size:10px;color:var(--gold);text-align:right}
+.meal-macros{display:flex;gap:6px;padding-top:10px;flex-wrap:wrap}
+.mp{padding:3px 9px;border-radius:2px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1px}
+.mp-p{background:rgba(91,155,213,0.12);color:var(--blue);border:1px solid rgba(91,155,213,0.25)}
+.mp-g{background:rgba(82,183,136,0.12);color:var(--green);border:1px solid rgba(82,183,136,0.25)}
+.mp-l{background:rgba(224,122,48,0.12);color:var(--orange);border:1px solid rgba(224,122,48,0.25)}
+
+/* ── EXERCISE CARDS ── */
+.ex-card{margin:0 16px 16px;border:1px solid var(--border);border-radius:3px;overflow:hidden;background:var(--surface)}
+.ex-card-hdr{
+  padding:18px 20px;background:var(--card);
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:flex-start;
+  position:relative;overflow:hidden;
+}
+.ex-card-hdr::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.ex-push .ex-card-hdr::before{background:var(--red)}
+.ex-pull .ex-card-hdr::before{background:var(--blue)}
+.ex-legs .ex-card-hdr::before{background:var(--green)}
+.ex-full .ex-card-hdr::before{background:var(--purple)}
+.ex-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--white)}
+.ex-sub{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.ex-warmup{font-size:11px;color:var(--muted);margin-top:6px;font-style:italic}
+.ex-dur{
+  font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;
+  color:var(--gold);background:var(--gold-dim);border:1px solid var(--gold-border);
+  padding:6px 12px;border-radius:2px;white-space:nowrap;text-align:center;flex-shrink:0;
+}
+.ex-dur-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--muted);text-align:center;margin-top:2px}
+.ex-list{padding:12px 20px 16px}
+.ex-col-hdr{
+  display:grid;grid-template-columns:1fr 90px 60px;gap:8px;
+  padding:6px 0 8px;border-bottom:1px solid var(--border);
+  font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;
+}
+.ex-row{display:grid;grid-template-columns:1fr 90px 60px;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:start}
+.ex-row:last-child{border-bottom:none}
+.en{font-size:13px;color:var(--white);font-weight:500}
+.ew{font-size:11px;color:var(--muted);margin-top:2px;font-style:italic;line-height:1.4}
+.es{text-align:center}
+.es-val{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--white);letter-spacing:1px}
+.es-lbl{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.er{text-align:right;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)}
+.ex-note{
+  margin:4px 20px 16px;padding:10px 14px;border-radius:2px;
+  background:var(--gold-dim);border:1px solid var(--gold-border);
+  font-size:12px;color:var(--gold);line-height:1.6;
+}
+
+/* ── REST DAY ── */
+.rest-block{
+  margin:20px 16px;padding:40px 24px;border:1px dashed var(--border);border-radius:3px;
+  text-align:center;
+}
+.rest-icon{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:4px;color:rgba(102,102,102,0.3);margin-bottom:12px}
+.rest-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px;color:var(--muted);margin-bottom:10px}
+.rest-desc{font-size:13px;color:var(--muted);line-height:1.8}
+
+/* ── RULES PAGE ── */
+.rules-sub-tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 16px 12px;scrollbar-width:none}
+.rules-sub-tabs::-webkit-scrollbar{display:none}
+.rtab{
+  flex-shrink:0;padding:5px 14px;border-radius:2px;
+  border:1px solid var(--border);background:var(--surface);
+  font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);cursor:pointer;transition:all 0.2s;
+}
+.rtab.active{background:var(--gold-dim);border-color:var(--gold-border);color:var(--gold)}
+.rsect{display:none}.rsect.active{display:block}
+
+/* Laws */
+.law-item{display:flex;gap:16px;align-items:flex-start;padding:16px 16px;border-bottom:1px solid var(--border)}
+.law-num{
+  font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;
+  color:rgba(212,168,67,0.2);min-width:32px;line-height:1;flex-shrink:0;
+}
+.law-n{font-size:13px;font-weight:500;color:var(--white);margin-bottom:3px}
+.law-d{font-size:12px;color:var(--muted);line-height:1.7}
+
+/* Alerts */
+.alert{margin:10px 16px;padding:14px 16px;border-radius:3px;font-size:13px;line-height:1.7;border-left:2px solid}
+.alert strong{display:block;margin-bottom:4px;font-size:12px;font-family:'Space Mono',monospace;letter-spacing:1px;text-transform:uppercase}
+.a-red{background:rgba(224,82,82,0.08);border-color:var(--red);color:#d08080}
+.a-red strong{color:var(--red)}
+.a-green{background:rgba(82,183,136,0.08);border-color:var(--green);color:#80c0a0}
+.a-green strong{color:var(--green)}
+.a-blue{background:rgba(91,155,213,0.08);border-color:var(--blue);color:#80a8d0}
+.a-blue strong{color:var(--blue)}
+.a-amber{background:rgba(212,168,67,0.08);border-color:var(--gold);color:var(--gold)}
+.a-amber strong{color:var(--gold)}
+
+/* Errors */
+.err-num{
+  font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--red);
+  text-transform:uppercase;padding:0 16px;margin-bottom:6px;margin-top:16px;
+}
+.err-num:first-child{margin-top:10px}
+
+/* Timeline */
+.tl{position:relative;padding:10px 16px 0}
+.tl::before{content:'';position:absolute;left:36px;top:0;bottom:0;width:1px;background:var(--border)}
+.tl-item{display:grid;grid-template-columns:56px 1fr;gap:16px;padding-bottom:24px;align-items:start}
+.tl-time{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);line-height:1;text-align:right;padding-top:2px;position:relative}
+.tl-time::after{content:'';position:absolute;right:-9px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--gold);border:2px solid var(--bg)}
+.tl-head{font-weight:500;font-size:13px;margin-bottom:3px}
+.tl-body{font-size:12px;color:var(--muted);line-height:1.7}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  display:flex;background:rgba(10,10,10,0.98);
+  border-top:1px solid var(--border);
+  padding:6px 0;padding-bottom:max(6px,env(safe-area-inset-bottom));
+  flex-shrink:0;position:relative;
+}
+.bottom-nav::before{content:'';position:absolute;top:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0.25}
+.nav-it{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;cursor:pointer;transition:all 0.2s;color:var(--muted)}
+.nav-it.active{color:var(--gold)}
+.nav-icon{font-size:18px;line-height:1}
+.nav-lbl{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1.5px;text-transform:uppercase}
+
+/* ── DIVIDER ── */
+.page-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:4px 16px 16px}
+
+/* ── REST INFO ── */
+.dim-note{margin:0 16px 12px;padding:10px 14px;border-radius:3px;background:rgba(82,183,136,0.08);border:1px solid rgba(82,183,136,0.2);font-size:12px;color:#80c0a0;line-height:1.7}
+.dim-note strong{color:var(--green);font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-corners">
+    <div class="c tl"></div><div class="c tr"></div>
+    <div class="c bl"></div><div class="c br"></div>
+  </div>
+  <div class="splash-eyebrow">Prise de masse · 1m93</div>
+  <div class="splash-title">PRISE<br>DE <span class="hi">MASSE</span></div>
+  <div class="splash-sub">73 kg → 90 kg</div>
+  <div class="splash-line"></div>
+  <div style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase">3 400 kcal · 200g prot · 6j/7</div>
+  <div class="splash-bar"><div class="splash-fill" id="sf"></div></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="logo">PROG <span>MASSE</span></div>
+      </div>
+      <div class="header-meta">
+        <strong>3 400 KCAL</strong>
+        200g prot · 400g gluc · 100g lip
+      </div>
+    </div>
+    <div class="main-tabs">
+      <div class="main-tab active" onclick="showMain('nutrition',this)">Nutrition</div>
+      <div class="main-tab" onclick="showMain('sport',this)">Sport</div>
+      <div class="main-tab" onclick="showMain('regles',this)">Règles</div>
+    </div>
+  </header>
+
+  <div id="content">
+
+    <!-- ══ NUTRITION ══ -->
+    <div class="page active" id="page-nutrition">
+      <div class="day-scroll" id="nutri-days"></div>
+      <div id="nutri-content"></div>
+    </div>
+
+    <!-- ══ SPORT ══ -->
+    <div class="page" id="page-sport">
+      <div class="day-scroll" id="sport-days"></div>
+      <div id="sport-content"></div>
+    </div>
+
+    <!-- ══ RÈGLES ══ -->
+    <div class="page" id="page-regles">
+      <div class="rules-sub-tabs">
+        <div class="rtab active" onclick="showRules('lois',this)">Lois</div>
+        <div class="rtab" onclick="showRules('ntips',this)">Nutrition</div>
+        <div class="rtab" onclick="showRules('stips',this)">Sport</div>
+        <div class="rtab" onclick="showRules('recup',this)">Récupération</div>
+        <div class="rtab" onclick="showRules('timeline',this)">Timeline</div>
+        <div class="rtab" onclick="showRules('erreurs',this)">Erreurs</div>
+      </div>
+      <div id="rules-content"></div>
+    </div>
+
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-it active" onclick="showMain('nutrition',null,this)">
+      <div class="nav-icon">🍽</div><div class="nav-lbl">Nutrition</div>
+    </div>
+    <div class="nav-it" onclick="showMain('sport',null,this)">
+      <div class="nav-icon">💪</div><div class="nav-lbl">Sport</div>
+    </div>
+    <div class="nav-it" onclick="showMain('regles',null,this)">
+      <div class="nav-icon">📋</div><div class="nav-lbl">Règles</div>
+    </div>
+  </nav>
+</div>
+
+<script>
+const DAYS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const DTYPE_N=['Push','Pull','Jambes','Push','Pull','Full','Repos'];
+const DTYPE_S=['Push','Pull','Jambes','Push','Pull','Full','Repos'];
+
+const N={
+  Lun:{k:3420,p:202,g:398,l:101,meals:[
+    {n:'Petit déjeuner',t:'7h00',k:860,foods:[['Flocons d\'avoine','100 g',370],['Lait entier','300 ml',195],['Banane','150 g',130],['Beurre de cacahuète','30 g',165]],p:28,c:115,l:22},
+    {n:'Déjeuner',t:'12h30',k:875,foods:[['Riz basmati cuit','250 g',290],['Blanc de poulet','200 g',220],['Légumes surgelés','150 g',60],['Huile d\'olive','20 ml',180],['Fromage râpé','30 g',125]],p:55,c:95,l:28},
+    {n:'Pré-séance',t:'16h00',k:530,foods:[['Pain complet','80 g',190],['Thon en conserve','150 g',165],['Fromage blanc 0%','200 g',80],['Miel','15 g',45],['Pomme','150 g',80]],p:42,c:75,l:6},
+    {n:'Post-séance',t:'19h30',k:655,foods:[['Whey protéine (shaker)','40 g',155],['Lait entier','300 ml',195],['Banane','150 g',130],['Noix mélangées','30 g',175]],p:40,c:55,l:20},
+    {n:'Dîner',t:'20h30',k:870,foods:[['Pâtes complètes cuites','250 g',330],['Steak haché 5% MG','200 g',240],['Sauce tomate','100 g',35],['Parmesan','20 g',80],['Huile d\'olive','10 ml',90],['Skyr nature','150 g',90]],p:62,c:75,l:26},
+    {n:'Collation nuit',t:'22h00',k:200,foods:[['Fromage blanc 0%','200 g',80],['Amandes','20 g',120]],p:18,c:5,l:10}
+  ]},
+  Mar:{k:3390,p:198,g:402,l:98,meals:[
+    {n:'Petit déjeuner',t:'7h00',k:820,foods:[['Œufs entiers','4×60 g',340],['Pain complet','100 g',240],['Avocat','100 g',160],['Jus d\'orange frais','200 ml',80]],p:30,c:80,l:28},
+    {n:'Déjeuner',t:'12h30',k:840,foods:[['Patate douce cuite','300 g',255],['Saumon pavé','200 g',400],['Haricots verts','150 g',45],['Huile d\'olive','15 ml',135]],p:50,c:80,l:32},
+    {n:'Pré-séance',t:'16h00',k:520,foods:[['Flocons d\'avoine','80 g',295],['Lait entier','200 ml',130],['Beurre de cacahuète','15 g',85],['Banane','100 g',90]],p:18,c:105,l:12},
+    {n:'Post-séance',t:'19h30',k:620,foods:[['Whey protéine','40 g',155],['Lait entier','300 ml',195],['Skyr nature','150 g',90],['Noix de cajou','30 g',180]],p:48,c:42,l:22},
+    {n:'Dîner',t:'20h30',k:900,foods:[['Riz basmati cuit','300 g',350],['Cuisse de poulet cuite','200 g',280],['Légumes rôtis','200 g',80],['Huile d\'olive','10 ml',90],['Fromage blanc 0%','200 g',80],['Miel','15 g',45]],p:55,c:105,l:22},
+    {n:'Collation nuit',t:'22h00',k:200,foods:[['Fromage blanc 0%','200 g',80],['Amandes','20 g',120]],p:18,c:5,l:10}
+  ]},
+  Mer:{k:3410,p:200,g:395,l:103,meals:[
+    {n:'Petit déjeuner',t:'7h00',k:850,foods:[['Flocons d\'avoine','100 g',370],['Lait entier','300 ml',195],['Œufs durs','2×60 g',170],['Miel','20 g',60]],p:32,c:110,l:18},
+    {n:'Déjeuner',t:'12h30',k:870,foods:[['Pâtes complètes cuites','280 g',370],['Thon en conserve','200 g',220],['Sauce tomate','100 g',35],['Parmesan','25 g',100],['Huile d\'olive','15 ml',135]],p:58,c:100,l:26},
+    {n:'Collation (repos)',t:'16h00',k:490,foods:[['Skyr nature','200 g',120],['Beurre de cacahuète','30 g',165],['Banane','150 g',130],['Amandes','15 g',90]],p:28,c:60,l:22},
+    {n:'Dîner',t:'19h00',k:990,foods:[['Riz basmati cuit','300 g',350],['Œufs entiers','4×60 g',340],['Légumes sautés','200 g',80],['Huile de coco','15 ml',130],['Fromage blanc 0%','200 g',80]],p:55,c:110,l:32},
+    {n:'Collation nuit',t:'22h00',k:200,foods:[['Fromage blanc 0%','200 g',80],['Noix mélangées','20 g',120]],p:16,c:5,l:10}
+  ]},
+  Jeu:{k:3440,p:204,g:405,l:99,meals:[
+    {n:'Petit déjeuner',t:'7h00',k:860,foods:[['Flocons d\'avoine','100 g',370],['Lait entier','300 ml',195],['Banane','150 g',130],['Beurre de cacahuète','30 g',165]],p:28,c:115,l:22},
+    {n:'Déjeuner',t:'12h30',k:900,foods:[['Riz basmati cuit','250 g',290],['Blanc de poulet','220 g',242],['Légumes surgelés','150 g',60],['Huile d\'olive','25 ml',225],['Skyr','150 g',90]],p:60,c:100,l:28},
+    {n:'Pré-séance',t:'16h00',k:530,foods:[['Pain complet','80 g',190],['Thon en conserve','150 g',165],['Fromage blanc 0%','200 g',80],['Miel','15 g',45],['Pomme','150 g',80]],p:42,c:75,l:6},
+    {n:'Post-séance',t:'19h30',k:655,foods:[['Whey protéine','40 g',155],['Lait entier','300 ml',195],['Banane','150 g',130],['Noix mélangées','30 g',175]],p:40,c:55,l:20},
+    {n:'Dîner',t:'20h30',k:870,foods:[['Pâtes complètes cuites','250 g',330],['Steak haché 5% MG','200 g',240],['Sauce tomate','100 g',35],['Parmesan','20 g',80],['Huile d\'olive','10 ml',90],['Skyr nature','150 g',90]],p:60,c:80,l:22},
+    {n:'Collation nuit',t:'22h00',k:200,foods:[['Fromage blanc 0%','200 g',80],['Amandes','20 g',120]],p:18,c:5,l:10}
+  ]},
+  Ven:{k:3380,p:196,g:400,l:100,meals:[
+    {n:'Petit déjeuner',t:'7h00',k:830,foods:[['Œufs entiers','4×60 g',340],['Pain complet','100 g',240],['Fromage blanc 0%','150 g',60],['Miel','20 g',60],['Jus d\'orange','200 ml',80]],p:38,c:95,l:16},
+    {n:'Déjeuner',t:'12h30',k:860,foods:[['Patate douce cuite','300 g',255],['Blanc de poulet','200 g',220],['Légumes surgelés','200 g',80],['Huile d\'olive','25 ml',225],['Fromage blanc','150 g',60]],p:52,c:90,l:32},
+    {n:'Pré-séance',t:'16h00',k:540,foods:[['Flocons d\'avoine','80 g',295],['Lait entier','200 ml',130],['Beurre de cacahuète','20 g',110]],p:18,c:90,l:14},
+    {n:'Post-séance',t:'19h30',k:620,foods:[['Whey protéine','40 g',155],['Lait entier','300 ml',195],['Skyr','150 g',90],['Noix de cajou','30 g',180]],p:46,c:44,l:22},
+    {n:'Dîner',t:'20h30',k:900,foods:[['Riz basmati cuit','300 g',350],['Saumon pavé','200 g',400],['Légumes vapeur','200 g',60],['Citron + herbes','—',5]],p:52,c:90,l:30},
+    {n:'Collation nuit',t:'22h00',k:200,foods:[['Fromage blanc 0%','200 g',80],['Amandes','20 g',120]],p:18,c:5,l:10}
+  ]},
+  Sam:{k:3450,p:205,g:410,l:102,meals:[
+    {n:'Petit déjeuner',t:'8h00',k:920,foods:[['Flocons d\'avoine','120 g',444],['Lait entier','300 ml',195],['Banane','150 g',130],['Noix mélangées','25 g',145]],p:28,c:130,l:24},
+    {n:'Déjeuner',t:'12h30',k:930,foods:[['Riz basmati cuit','300 g',350],['Steak haché 5% MG','200 g',240],['Légumes sautés','200 g',80],['Huile d\'olive','15 ml',135],['Skyr','150 g',90]],p:60,c:105,l:28},
+    {n:'Pré-séance',t:'15h30',k:540,foods:[['Pain complet','80 g',190],['Beurre de cacahuète','30 g',165],['Fromage blanc','200 g',80],['Miel','15 g',45],['Banane','100 g',90]],p:28,c:95,l:16},
+    {n:'Post-séance',t:'18h30',k:620,foods:[['Whey protéine','40 g',155],['Lait entier','300 ml',195],['Noix de cajou','45 g',270]],p:42,c:32,l:26},
+    {n:'Dîner',t:'20h00',k:870,foods:[['Pâtes complètes cuites','250 g',330],['Blanc de poulet','200 g',220],['Sauce tomate','100 g',35],['Parmesan','30 g',120],['Huile d\'olive','15 ml',135]],p:60,c:95,l:26},
+    {n:'Collation nuit',t:'22h00',k:200,foods:[['Fromage blanc 0%','200 g',80],['Amandes','20 g',120]],p:18,c:5,l:10}
+  ]},
+  Dim:{k:3200,p:180,g:380,l:95,rest:true,meals:[
+    {n:'Petit déjeuner',t:'9h00',k:820,foods:[['Œufs entiers','4×60 g',340],['Pain complet','100 g',240],['Avocat','80 g',130],['Jus d\'orange','200 ml',80]],p:30,c:80,l:26},
+    {n:'Déjeuner',t:'13h00',k:950,foods:[['Riz basmati cuit','300 g',350],['Poulet rôti cuisse','250 g',350],['Légumes rôtis','200 g',80],['Huile d\'olive','15 ml',135]],p:60,c:110,l:26},
+    {n:'Collation',t:'16h00',k:400,foods:[['Flocons d\'avoine','60 g',222],['Lait entier','200 ml',130],['Miel','15 g',45]],p:14,c:80,l:8},
+    {n:'Dîner',t:'19h30',k:830,foods:[['Pâtes complètes cuites','250 g',330],['Thon en conserve','200 g',220],['Sauce tomate','100 g',35],['Huile d\'olive','15 ml',135],['Skyr','150 g',90]],p:58,c:100,l:24},
+    {n:'Collation nuit',t:'22h00',k:200,foods:[['Fromage blanc 0%','200 g',80],['Amandes','20 g',120]],p:18,c:5,l:10}
+  ]}
+};
+
+const S={
+  Lun:{type:'push',title:'Poussée',sub:'Pecs · Épaules · Triceps',dur:'50 min',warmup:'5 min rotations épaules + mobilité bras',
+    exs:[
+      {n:'Développé couché haltères',w:'Allongé, haltères au niveau pectoraux, pousser vers le haut. Descente 3 sec.',s:'4×10',r:'90 sec'},
+      {n:'Développé incliné haltères',w:'Banc incliné 30–45°. Cible le haut des pecs.',s:'3×12',r:'90 sec'},
+      {n:'Pompes lestées (sac à dos)',w:'Position pompes classiques avec sac lesté dans le dos.',s:'3×15',r:'60 sec'},
+      {n:'Développé militaire haltères',w:'Debout ou assis, pousser les haltères au-dessus de la tête.',s:'4×10',r:'90 sec'},
+      {n:'Élévations latérales',w:'Bras légèrement fléchis, monter à hauteur d\'épaule. Tempo lent.',s:'4×15',r:'60 sec'},
+      {n:'Élévations frontales',w:'Haltère devant soi, monter à hauteur des épaules alternativement.',s:'3×12',r:'60 sec'},
+      {n:'Extensions triceps debout',w:'Haltère derrière la tête à deux mains, étendre les bras vers le haut.',s:'4×15',r:'60 sec'},
+      {n:'Dips banc (poids du corps)',w:'Mains sur banc derrière, descendre et remonter. Ajouter poids sur cuisses si facile.',s:'3×20',r:'60 sec'}
+    ],
+    note:'Créatine : 5g dans un verre d\'eau avant la séance. Tempo descente 3–4 sec sur chaque exercice.'
+  },
+  Mar:{type:'pull',title:'Tirage',sub:'Dos · Biceps · Trapèzes',dur:'50 min',warmup:'5 min rotations épaules + étirements dorsaux',
+    exs:[
+      {n:'Rowing haltère unilatéral',w:'Un genou et une main sur banc, tirer l\'haltère vers la hanche. 12 reps par côté.',s:'4×12/côté',r:'90 sec'},
+      {n:'Rowing bilatéral debout',w:'Penché en avant, tirer les deux haltères vers le ventre simultanément.',s:'4×10',r:'90 sec'},
+      {n:'Tirage menton haltères',w:'Haltères devant les cuisses, tirer vers le menton en écartant les coudes.',s:'3×12',r:'60 sec'},
+      {n:'Oiseau (arrière épaules)',w:'Penché en avant, bras légèrement fléchis, ouvrir les bras sur les côtés.',s:'4×15',r:'60 sec'},
+      {n:'Shrugs trapèzes',w:'Haltères dans chaque main, hausser les épaules le plus haut possible. Tenir 1 sec en haut.',s:'4×15',r:'60 sec'},
+      {n:'Curl biceps haltères',w:'Debout, alterner les bras. Contrôler la descente en 3 sec.',s:'4×12',r:'60 sec'},
+      {n:'Curl marteau',w:'Prise neutre (pouces vers le haut). Cible le brachial et l\'avant-bras.',s:'3×12',r:'60 sec'},
+      {n:'Curl concentration',w:'Assis, coude contre la cuisse. Isolation maximale du bicep.',s:'3×12/côté',r:'45 sec'}
+    ],
+    note:'Créatine : 5g avant la séance. Contraction maximale et pause 1 sec en haut de chaque rep.'
+  },
+  Mer:{type:'legs',title:'Jambes',sub:'Quadriceps · Ischio · Fessiers · Abdos',dur:'55 min',warmup:'5 min squats sans poids + fentes sur place + rotations hanches',
+    exs:[
+      {n:'Goblet squat haltère',w:'Tenir un haltère devant la poitrine à deux mains, descendre sous la parallèle.',s:'4×15',r:'90 sec'},
+      {n:'Fentes marchées haltères',w:'Haltères dans chaque main, avancer en faisant des fentes alternées.',s:'4×12/jambe',r:'90 sec'},
+      {n:'Romanian deadlift haltères',w:'Jambes semi-fléchies, descendre les haltères le long des tibias en gardant le dos droit.',s:'4×12',r:'90 sec'},
+      {n:'Hip thrust + haltère ventre',w:'Dos sur banc, haltère sur les hanches, pousser le bassin vers le haut.',s:'4×15',r:'75 sec'},
+      {n:'Squat sumo haltère',w:'Pieds écartés, pointes vers l\'extérieur, haltère entre les jambes. Cible l\'intérieur cuisse.',s:'3×15',r:'60 sec'},
+      {n:'Mollets debout unilatéral',w:'Un pied à la fois sur le bord d\'une marche. Monter sur la pointe, tenir 1 sec.',s:'4×20',r:'45 sec'},
+      {n:'Crunchs classiques',w:'Pieds au sol, mains derrière la tête. Expirer en montant, contrôler la descente.',s:'4×25',r:'45 sec'},
+      {n:'Relevés de jambes au sol',w:'Allongé, jambes tendues, monter à 90° et redescendre sans toucher le sol.',s:'4×20',r:'45 sec'},
+      {n:'Planche frontale',w:'Position gainage, corps aligné, respirer normalement. Ne pas laisser les hanches chuter.',s:'3×45 sec',r:'45 sec'}
+    ],
+    note:'Ne jamais sauter la séance jambes. Les jambes = 50% de ta masse + libèrent testostérone pour tout le corps.'
+  },
+  Jeu:{type:'push',title:'Poussée',sub:'Variantes · Pecs · Épaules · Triceps',dur:'50 min',warmup:'5 min mobilité épaules + 1 série légère de chaque',
+    exs:[
+      {n:'Développé couché haltères',w:'Même que lundi. Essayer d\'ajouter 1 rep par rapport à la semaine précédente.',s:'4×10',r:'90 sec'},
+      {n:'Écartés haltères (pecs)',w:'Allongé, haltères en hauteur, descendre les bras en arc de cercle. Étirer le pec en bas.',s:'4×12',r:'75 sec'},
+      {n:'Développé incliné haltères',w:'Banc incliné. Varier l\'angle vs lundi pour cibler des fibres différentes.',s:'3×12',r:'90 sec'},
+      {n:'Développé militaire haltères',w:'Pousser au-dessus de la tête. Gainage abdominal pendant tout l\'exercice.',s:'4×10',r:'90 sec'},
+      {n:'Élévations latérales',w:'Tempo lent, descente contrôlée. Ne pas balancer le corps.',s:'4×15',r:'60 sec'},
+      {n:'Arnold press haltères',w:'Commencer paume vers soi, rotation pendant la poussée. Combine antérieur + médial.',s:'3×12',r:'75 sec'},
+      {n:'Extensions triceps couché',w:'Allongé, haltères au-dessus, fléchir les coudes pour descendre les haltères vers les oreilles.',s:'4×12',r:'60 sec'},
+      {n:'Kickback triceps',w:'Penché en avant, bras collé au corps, étendre le bras vers l\'arrière. Pause en haut.',s:'3×15',r:'45 sec'}
+    ],
+    note:'Créatine : 5g avant la séance. Varier les angles vs lundi pour stimuler davantage de fibres musculaires.'
+  },
+  Ven:{type:'pull',title:'Tirage',sub:'Variantes · Dos · Biceps',dur:'50 min',warmup:'5 min rotations + 1 série légère rowing',
+    exs:[
+      {n:'Rowing haltère unilatéral',w:'Même que mardi. Charger légèrement plus si la récupération est ok.',s:'4×12/côté',r:'90 sec'},
+      {n:'Rowing bilatéral debout',w:'Essayer d\'ajouter 1 rep vs mardi. Focus sur la contraction dorsale.',s:'4×12',r:'90 sec'},
+      {n:'Tirage menton haltères',w:'Coudes qui montent au-dessus des épaules. Cible deltoïdes et trapèzes.',s:'3×12',r:'60 sec'},
+      {n:'Oiseau (arrière épaules)',w:'Poids léger, technique parfaite. Contrôler la descente en 3 sec.',s:'4×15',r:'60 sec'},
+      {n:'Pull-over haltère (dos)',w:'Allongé perpendiculaire au banc. Descendre le haltère derrière la tête, dos grand dorsal.',s:'3×15',r:'60 sec'},
+      {n:'Curl biceps haltères',w:'Même que mardi. Ajouter 1 rep si possible.',s:'4×12',r:'60 sec'},
+      {n:'Curl marteau',w:'Prise neutre. Cible le brachial et l\'avant-bras en plus du bicep.',s:'3×12',r:'60 sec'},
+      {n:'21s biceps (7+7+7)',w:'7 reps bas de l\'arc, 7 reps haut de l\'arc, 7 reps complets. Brûlant.',s:'3×21',r:'75 sec'}
+    ],
+    note:'Créatine : 5g avant. Les 21s en fin de séance sont optionnels si la fatigue est trop grande.'
+  },
+  Sam:{type:'full',title:'Full Body',sub:'+ Cardio léger · Intensité 70%',dur:'60 min',warmup:'5 min marche rapide + activation générale corps entier',
+    exs:[
+      {n:'Goblet squat haltère',w:'Mettre 20% de poids en moins vs mercredi. Focus technique.',s:'3×15',r:'75 sec'},
+      {n:'Développé couché haltères',w:'Poids réduit. Séance de récupération active, pas de performance.',s:'3×12',r:'75 sec'},
+      {n:'Rowing haltère unilatéral',w:'Poids réduit. Maximiser la contraction et l\'étirement dorsal.',s:'3×12/côté',r:'75 sec'},
+      {n:'Fentes marchées haltères',w:'Pas de poids max. Allure régulière, technique parfaite.',s:'3×10/jambe',r:'75 sec'},
+      {n:'Développé militaire',w:'Poids réduit. Amplitude complète, épaules et triceps.',s:'3×12',r:'75 sec'},
+      {n:'Romanian deadlift',w:'Sentir l\'étirement des ischio. Descente lente 4 sec.',s:'3×12',r:'75 sec'},
+      {n:'Curl biceps + ext. triceps',w:'Alterner les deux exercices sans repos entre eux = superset.',s:'3×12 chacun',r:'60 sec'},
+      {n:'Cardio : vélo ou marche rapide',w:'20 minutes à 65% de la fréquence cardiaque max. Pas d\'effort intense.',s:'20 min',r:'—'}
+    ],
+    note:'Séance de récupération active. L\'objectif est la vascularisation, pas la performance.'
+  },
+  Dim:{rest:true}
+};
+
+const RULES_DATA={
+  lois:[
+    {n:'Peser ses aliments — toujours',d:'Pas d\'estimation à l\'œil. 50g de riz en plus ou en moins = 200 kcal/jour d\'écart = 1 400 kcal/semaine. La balance alimentaire est l\'outil numéro 1 du programme.'},
+    {n:'200g de protéines minimum chaque jour',d:'Même les jours sans sport, même les jours de fatigue. Si un repas manque : shaker whey immédiatement. Sans protéines, le corps ne peut pas construire de muscle.'},
+    {n:'Ne jamais sauter un repas',d:'Sauter un repas = catabolisme musculaire. Le corps mange le muscle pour se nourrir. Si pas le temps : shaker whey + banane + noix = 600 kcal en 2 minutes.'},
+    {n:'8h de sommeil minimum, non négociable',d:'70% de la GH (hormone de croissance) est sécrétée la nuit. Dormir 6h = 30% de GH en moins = prise de masse divisée par deux. Le sommeil est aussi important que la séance.'},
+    {n:'3 litres d\'eau par jour',d:'La synthèse protéique est un processus chimique qui a besoin d\'eau. Une déshydratation légère réduit la force de 10–20% et ralentit la récupération.'},
+    {n:'Zéro séance annulée',d:'Si vraiment impossible : 20 pompes + 20 squats saut + 3 min de gainage. Ce n\'est pas une vraie séance mais ça maintient l\'habitude. Aucune exception.'},
+    {n:'Se peser chaque lundi matin à jeun',d:'Toujours le lundi, toujours le matin avant de manger. Pas de prise sur 2 semaines consécutives → ajouter 200 kcal/jour (50g de riz en plus au déjeuner).'},
+    {n:'Créatine 5g tous les jours, 7j/7',d:'La créatine fonctionne par saturation musculaire progressive. Prendre uniquement les jours de sport ne fonctionne pas. 5g dans un verre d\'eau chaque matin.'},
+    {n:'Zéro alcool en phase de prise de masse',d:'L\'alcool bloque la synthèse protéique 24–48h après consommation. Une soirée = deux jours sans progression musculaire.'},
+    {n:'La constance bat toujours l\'intensité',d:'Une séance à 70% faite chaque semaine vaut infiniment mieux qu\'une séance parfaite une fois par mois. Le muscle se construit dans la régularité.'}
+  ],
+  ntips:[
+    {type:'green',t:'Timing des glucides',d:'Concentrer les glucides autour de l\'entraînement. Post-séance, les glucides vont directement dans le glycogène musculaire, pas en graisse. Ne pas avoir peur du riz le soir.'},
+    {type:'green',t:'Fenêtre anabolique post-séance',d:'Dans les 30 minutes après la séance : shaker whey + glucides rapides (banane). Pic d\'absorption des nutriments. Ne pas attendre d\'avoir faim.'},
+    {type:'green',t:'Meal prep du dimanche soir',d:'Cuire 500g de riz + 500g de poulet + 300g de patate douce = 3 boîtes pour lundi, mardi, mercredi. 25 min de cuisine = 3 jours de déjeuner prêts.'},
+    {type:'amber',t:'Jours sans faim — que faire',d:'Remplacer un repas solide par un shaker dense : 40g whey + 100g flocons + 300ml lait entier + 1 banane + 30g beurre cacahuète = 900 kcal en 2 minutes.'},
+    {type:'amber',t:'Lecture des étiquettes',d:'Toujours lire pour 100g, pas pour une portion. Les fabricants manipulent la taille des portions. Calculer soi-même selon le grammage pesé.'},
+    {type:'red',t:'Aliments pièges à éviter',d:'Barres protéinées du commerce (trop sucrées), jus industriels, yaourts aromatisés, pain blanc, charcuteries grasses. Ils semblent sains mais sabotent les macros.'}
+  ],
+  stips:[
+    {type:'green',t:'Le tempo — arme secrète avec peu de poids',d:'Descente en 3–4 sec, pause 1 sec, remontée explosive. Un curl à 15kg en 4 sec de descente est plus efficace qu\'un curl rapide à 25kg. Le muscle ne voit pas le poids, il ressent la tension.'},
+    {type:'green',t:'Connexion muscle-cerveau',d:'Penser au muscle travaillé pendant chaque rep. Un curl où on pense au bicep est 40% plus efficace qu\'un curl mécanique. Visualiser le muscle qui travaille.'},
+    {type:'green',t:'Respiration',d:'Inspirer à la descente (phase excentrique), expirer à la montée (phase concentrique). Ne jamais bloquer la respiration. La bonne respiration augmente stabilité et force.'},
+    {type:'amber',t:'Douleur vs inconfort',d:'Brûlure musculaire pendant l\'effort = bon signe, continuer. Douleur articulaire (genou, épaule, coude) = arrêter immédiatement l\'exercice. Continuer sur une douleur articulaire = blessure grave garantie.'},
+    {type:'amber',t:'Progression quand 25kg est trop léger',d:'Passer au tempo 4-1-1, ajouter des séries (max 5), réduire les repos de 15 sec. Puis passer aux variantes unilatérales pour doubler la difficulté.'},
+    {type:'red',t:'L\'ego au vestiaire',d:'Trop lourd = mauvaise technique = blessure + zéro progression. Le muscle ne voit pas le poids. Il ressent la tension et le temps sous tension. Technique parfaite AVANT poids lourd.'}
+  ],
+  recup:[
+    {type:'green',t:'Étirements post-séance (5–10 min)',d:'Tenir chaque position 30 sec minimum. Réduit les courbatures, améliore la mobilité, accélère la récupération. Ne jamais s\'étirer à froid avant la séance.'},
+    {type:'green',t:'Douche froide post-séance',d:'30 sec à 2 min d\'eau froide. Réduit l\'inflammation, accélère la récupération musculaire et améliore la qualité du sommeil.'},
+    {type:'green',t:'Dimanche = repos actif',d:'Marche 30–45 min, natation légère ou vélo tranquille. Le mouvement léger améliore la circulation et l\'apport de nutriments aux muscles fatigués.'},
+    {type:'amber',t:'Gestion du stress',d:'Le cortisol (hormone du stress) bloque la testostérone et favorise le stockage de graisse. Méditation, marche, musique, sommeil : tout ce qui réduit le stress aide la progression.'},
+    {type:'amber',t:'La caféine intelligemment',d:'Un café 30 min avant la séance = +10–15% de performances. Maximum 2 cafés par jour. Éviter après 15h pour ne pas perturber le sommeil.'},
+    {type:'red',t:'Signaux d\'alarme de surmenage',d:'Fatigue persistante 3j+, régression des performances, perte d\'appétit, irritabilité, troubles du sommeil. Si 3 signes présents → 5 à 7 jours de repos complet.'}
+  ],
+  timeline:[
+    {time:'M1',head:'Mois 1 — +2 à 4 kg',body:'Prise d\'eau + début muscle. Courbatures intenses les 2 premières semaines — c\'est normal. Le corps apprend les mouvements. Le poids sur les exercices progresse déjà.'},
+    {time:'M2',head:'Mois 2 — Définition visible',body:'Épaules qui prennent de la forme. Définition musculaire commence à apparaître. Les charges progressent chaque semaine. Le physique change clairement à la balance.'},
+    {time:'M3',head:'Mois 3 — Transformation claire',body:'Transformation claire et visible. +6 à 8 kg depuis le début. Les gens autour remarquent. V-shape qui se dessine. Pecs et épaules nettement plus développés.'},
+    {time:'M6',head:'6 Mois — ~82 kg · Masse installée',body:'Masse musculaire bien installée. Épaules larges, dos en V. Physique proche des références si la nutrition est strictement respectée. Continuer le même programme.'},
+    {time:'M12',head:'12 Mois — Objectif 90 kg',body:'Physique au niveau des photos cibles si constance totale. La masse musculaire est installée, le poids est contrôlé. Passage possible en phase maintenance ou affinage.'}
+  ],
+  erreurs:[
+    {t:'Manger trop peu par peur de grossir',d:'Sans surplus calorique, pas de muscle possible. Le corps ne peut pas créer du tissu musculaire à partir de rien. Accepter de prendre un peu de gras — c\'est inévitable et réversible.'},
+    {t:'Changer de programme toutes les 2 semaines',d:'Le corps a besoin de 6–8 semaines minimum pour s\'adapter. Changer avant = zéro adaptation = zéro croissance. Rester sur ce programme au minimum 12 semaines.'},
+    {t:'Faire trop de cardio',d:'Le cardio intense brûle les calories nécessaires à la prise de masse et catabolise le muscle. Maximum 20 min de cardio modéré le samedi. Pas de running intensif ni de HIIT.'},
+    {t:'Négliger la séance jambes',d:'Les jambes = 50% de la masse musculaire du corps. Travailler les jambes déclenche une libération massive de testostérone qui profite à TOUT le corps.'},
+    {t:'Se comparer trop tôt',d:'Les transformations visibles prennent 3 mois minimum. Se comparer à des physiques de 3 ans d\'entraînement après 3 semaines = abandon garanti.'},
+    {t:'Sauter la collation nocturne',d:'Sans protéines lentes le soir, le corps peut puiser dans le muscle pendant le jeûne de 8h. La collation nocturne protège le muscle construit pendant la journée.'},
+    {t:'Mal s\'hydrater pendant la séance',d:'Perdre 2% du poids en eau réduit la force de 20%. Boire 500ml avant, pendant, après. Ne pas attendre d\'avoir soif.'},
+    {t:'Sous-estimer l\'importance du mental',d:'Les jours sans motivation existent pour tout le monde. Faire la séance même à 60% d\'énergie. Une mauvaise séance vaut mieux qu\'une séance inexistante.'}
+  ]
+};
+
+let curN='Lun', curS='Lun', openM={};
+
+function buildDays(cid, sel, type){
+  const c=document.getElementById(cid);
+  const dt=type==='n'?DTYPE_N:DTYPE_S;
+  c.innerHTML=DAYS.map((d,i)=>`
+    <div class="day-btn ${d===sel?'active':''}" onclick="${type==='n'?'selN':'selS'}('${d}',this)">
+      <div class="day-letter">${d}</div>
+      <div class="day-type">${dt[i]}</div>
+    </div>`).join('');
+}
+
+function renderN(day){
+  const d=N[day];
+  const c=document.getElementById('nutri-content');
+  let h='';
+  if(d.rest) h+=`<div class="dim-note"><strong>Dimanche — repos actif</strong>Calories légèrement réduites. Profite-en pour le meal prep de la semaine.</div>`;
+  h+=`<div class="macro-strip">
+    <div class="mac kc"><div class="mac-val">${d.k.toLocaleString('fr')}</div><div class="mac-label">kcal</div></div>
+    <div class="mac pr"><div class="mac-val">${d.p}g</div><div class="mac-label">prot.</div></div>
+    <div class="mac gl"><div class="mac-val">${d.g}g</div><div class="mac-label">gluc.</div></div>
+    <div class="mac li"><div class="mac-val">${d.l}g</div><div class="mac-label">lip.</div></div>
+  </div>`;
+  h+=`<div class="section-eyebrow">Repas du jour</div>`;
+  d.meals.forEach((m,i)=>{
+    const k=day+i;
+    h+=`<div class="meal-card ${openM[k]?'open':''}" id="mc-${k}">
+      <div class="meal-header" onclick="toggleM('${k}')">
+        <div class="meal-header-l">
+          <div class="meal-time-tag">${m.t}</div>
+          <div class="meal-name-text">${m.n}</div>
+        </div>
+        <div class="meal-header-r">
+          <div class="meal-kcal-badge">${m.k}</div>
+          <div class="meal-arrow">▼</div>
+        </div>
+      </div>
+      <div class="meal-body">
+        <div class="food-col-hdr"><span>Aliment</span><span style="text-align:right">Qté</span><span style="text-align:right">Kcal</span></div>
+        ${m.foods.map(f=>`<div class="food-row"><span class="fn">${f[0]}</span><span class="fg">${f[1]}</span><span class="fk">${f[2]}</span></div>`).join('')}
+        <div class="meal-macros">
+          <span class="mp mp-p">P ${m.p}g</span>
+          <span class="mp mp-g">G ${m.c}g</span>
+          <span class="mp mp-l">L ${m.l}g</span>
+        </div>
+      </div>
+    </div>`;
+  });
+  c.innerHTML=h;
+}
+
+function renderS(day){
+  const d=S[day];
+  const c=document.getElementById('sport-content');
+  let h='';
+  if(d.rest){
+    h=`<div class="rest-block">
+      <div class="rest-icon">REPOS</div>
+      <div class="rest-title">Dimanche</div>
+      <div class="rest-desc">
+        Marche légère 30 min · Étirements · Sommeil 8h+<br><br>
+        C\'est pendant le repos que le muscle se construit.<br>
+        Le dimanche est obligatoire, pas négociable.<br><br>
+        <strong style="color:var(--gold);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px">MEAL PREP DU DIMANCHE SOIR</strong><br>
+        Cuire 500g riz + 500g poulet + 300g patate douce<br>= 3 jours de déjeuner prêts en 25 min
+      </div>
+    </div>`;
+  } else {
+    h=`<div class="ex-card ex-${d.type}">
+      <div class="ex-card-hdr">
+        <div>
+          <div class="ex-title">${d.title}</div>
+          <div class="ex-sub">${d.sub}</div>
+          <div class="ex-warmup">Échauffement : ${d.warmup}</div>
+        </div>
+        <div>
+          <div class="ex-dur">${d.dur.replace(' ','<br>')}</div>
+        </div>
+      </div>
+      <div class="ex-list">
+        <div class="ex-col-hdr"><span>Exercice</span><span style="text-align:center">Séries</span><span style="text-align:right">Repos</span></div>
+        ${d.exs.map(e=>`<div class="ex-row">
+          <div><div class="en">${e.n}</div><div class="ew">${e.w}</div></div>
+          <div class="es"><div class="es-val">${e.s}</div><div class="es-lbl">séries</div></div>
+          <div class="er">${e.r}</div>
+        </div>`).join('')}
+      </div>
+      ${d.note?`<div class="ex-note">${d.note}</div>`:''}
+    </div>`;
+  }
+  c.innerHTML=h;
+}
+
+function renderRules(sec){
+  const c=document.getElementById('rules-content');
+  let h='';
+  const d=RULES_DATA[sec];
+  if(sec==='lois'){
+    d.forEach((r,i)=>{h+=`<div class="law-item"><div class="law-num">0${i+1}</div><div><div class="law-n">${r.n}</div><div class="law-d">${r.d}</div></div></div>`});
+  } else if(sec==='timeline'){
+    h='<div class="tl">';
+    d.forEach(r=>{h+=`<div class="tl-item"><div class="tl-time">${r.time}</div><div><div class="tl-head">${r.head}</div><div class="tl-body">${r.body}</div></div></div>`});
+    h+='</div>';
+  } else if(sec==='erreurs'){
+    d.forEach((e,i)=>{
+      h+=`<div class="err-num">Erreur 0${i+1}</div><div class="alert a-red"><strong>${e.t}</strong>${e.d}</div>`;
+    });
+  } else {
+    const tc={'green':'a-green','blue':'a-blue','amber':'a-amber','red':'a-red'};
+    d.forEach(e=>{h+=`<div class="alert ${tc[e.type]||'a-amber'}"><strong>${e.t}</strong>${e.d}</div>`});
+  }
+  c.innerHTML=h;
+}
+
+function toggleM(k){
+  openM[k]=!openM[k];
+  const el=document.getElementById('mc-'+k);
+  if(el) el.classList.toggle('open',openM[k]);
+}
+function selN(day,el){
+  curN=day;
+  document.querySelectorAll('#nutri-days .day-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderN(day);
+  document.getElementById('content').scrollTo({top:0,behavior:'smooth'});
+}
+function selS(day,el){
+  curS=day;
+  document.querySelectorAll('#sport-days .day-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderS(day);
+  document.getElementById('content').scrollTo({top:0,behavior:'smooth'});
+}
+
+const mTabs=document.querySelectorAll('.main-tab');
+const navItems=document.querySelectorAll('.nav-it');
+
+function showMain(id,tEl,nEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  mTabs.forEach(t=>t.classList.remove('active'));
+  navItems.forEach(n=>n.classList.remove('active'));
+  const idx=['nutrition','sport','regles'].indexOf(id);
+  if(tEl) tEl.classList.add('active'); else mTabs[idx].classList.add('active');
+  if(nEl) nEl.classList.add('active'); else navItems[idx].classList.add('active');
+  document.getElementById('content').scrollTo({top:0});
+}
+function showRules(sec,el){
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderRules(sec);
+}
+
+// Auto-select today
+const todayIdx=new Date().getDay();
+const tIdx=todayIdx===0?6:todayIdx-1;
+curN=DAYS[tIdx]; curS=DAYS[tIdx];
+
+buildDays('nutri-days',curN,'n');
+buildDays('sport-days',curS,'s');
+renderN(curN);
+renderS(curS);
+renderRules('lois');
+
+// Splash
+setTimeout(()=>document.getElementById('sf').style.width='100%',80);
+setTimeout(()=>{
+  const s=document.getElementById('splash');
+  s.style.opacity='0';
+  setTimeout(()=>s.remove(),600);
+},1500);
+
+// PWA offline
+if('serviceWorker' in navigator){
+  const sw=`const C='fit-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cl=res.clone();caches.open(C).then(c=>c.put(e.request,cl));return res})))})`;
+  const b=new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(b)).catch(()=>{});
+}
+</script>
+</body>
+</html>
